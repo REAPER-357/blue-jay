@@ -1,0 +1,13 @@
+{
+  "appId": "com.reaper357.bluejay",
+  "appName": "Blue Jay Bookmarks",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}

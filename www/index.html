@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16a34a">
+<link rel="icon" type="image/png" href="small-icon.png">
+<title>Blue Jay Bookmarks</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+/* Highlight colour + theme variables (space separated r g b). Default accent = green. */
+:root{--ac-50:240 253 244;--ac-100:220 252 231;--ac-200:187 247 208;--ac-300:134 239 172;--ac-400:74 222 128;--ac-500:34 197 94;--ac-600:22 163 74;--ac-700:21 128 61;--ac-800:22 101 52;--ac-900:20 83 45;--g-600:75 85 99;--g-700:55 65 81;--g-800:31 41 55;--g-900:17 24 39}
+html[data-theme="black"]{--g-600:46 46 46;--g-700:31 31 31;--g-800:10 10 10;--g-900:0 0 0}
+html[data-theme="black"] body{background-color:#000}
+/* Icons: inline SVG (data URIs) drawn as a mask, so they take the text colour and size (1em). No icon files. */
+.ic{-webkit-mask-image:var(--m);mask-image:var(--m);display:inline-block;width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.ic-spin{animation:ic-rot 1s linear infinite}@keyframes ic-rot{to{transform:rotate(360deg)}}
+.ic-bookmark{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E")}
+.ic-check{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.ic-chevron-right{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")}
+.ic-chevrons-down{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 6 5 5 5-5'/%3E%3Cpath d='m7 13 5 5 5-5'/%3E%3C/svg%3E")}
+.ic-chevrons-up{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m17 11-5-5-5 5'/%3E%3Cpath d='m17 18-5-5-5 5'/%3E%3C/svg%3E")}
+.ic-circle-check{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
+.ic-cloud{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z'/%3E%3C/svg%3E")}
+.ic-compass{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E")}
+.ic-copy{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E")}
+.ic-download{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='7 10 12 15 17 10'/%3E%3Cline x1='12' x2='12' y1='15' y2='3'/%3E%3C/svg%3E")}
+.ic-external-link{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E")}
+.ic-eye{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.ic-eye-off{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E")}
+.ic-file{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E")}
+.ic-file-plus{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M9 15h6'/%3E%3Cpath d='M12 18v-6'/%3E%3C/svg%3E")}
+.ic-folder{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/%3E%3C/svg%3E")}
+.ic-folder-open{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E")}
+.ic-folder-tree{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z'/%3E%3Cpath d='M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z'/%3E%3Cpath d='M3 5a2 2 0 0 0 2 2h3'/%3E%3Cpath d='M3 3v13a2 2 0 0 0 2 2h3'/%3E%3C/svg%3E")}
+.ic-layers{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z'/%3E%3Cpath d='m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65'/%3E%3Cpath d='m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65'/%3E%3C/svg%3E")}
+.ic-layout-grid{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='7' height='7' x='3' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='3' rx='1'/%3E%3Crect width='7' height='7' x='14' y='14' rx='1'/%3E%3Crect width='7' height='7' x='3' y='14' rx='1'/%3E%3C/svg%3E")}
+.ic-lock{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E")}
+.ic-moon{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E")}
+.ic-pencil{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'/%3E%3Cpath d='m15 5 4 4'/%3E%3C/svg%3E")}
+.ic-plus{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M12 5v14'/%3E%3C/svg%3E")}
+.ic-refresh-cw{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3Cpath d='M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16'/%3E%3Cpath d='M8 16H3v5'/%3E%3C/svg%3E")}
+.ic-search{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E")}
+.ic-settings{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.ic-square-check{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E")}
+.ic-star{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E")}
+.ic-star-filled{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='currentColor' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z'/%3E%3C/svg%3E")}
+.ic-sticky-note{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z'/%3E%3Cpath d='M15 3v4a2 2 0 0 0 2 2h4'/%3E%3C/svg%3E")}
+.ic-sun{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E")}
+.ic-trash-2{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'/%3E%3Cpath d='M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'/%3E%3Cline x1='10' x2='10' y1='11' y2='17'/%3E%3Cline x1='14' x2='14' y1='11' y2='17'/%3E%3C/svg%3E")}
+.ic-upload{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' x2='12' y1='3' y2='15'/%3E%3C/svg%3E")}
+.ic-venetian-mask{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11c-1.5 0-2.5.5-3 2'/%3E%3Cpath d='M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z'/%3E%3Cpath d='M6 11c1.5 0 2.5.5 3 2'/%3E%3C/svg%3E")}
+.ic-wand-sparkles{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72'/%3E%3Cpath d='m14 7 3 3'/%3E%3Cpath d='M5 6v4'/%3E%3Cpath d='M19 14v4'/%3E%3Cpath d='M10 2v2'/%3E%3Cpath d='M7 8H3'/%3E%3Cpath d='M21 16h-4'/%3E%3Cpath d='M11 3H9'/%3E%3C/svg%3E")}
+.ic-x{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")}
+html, body { -webkit-tap-highlight-color: transparent; }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(156,163,175,.5); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(107,114,128,.8); }
+/* keep content clear of the Android status bar / gesture bar */
+.safe-top { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+#selectionBar { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body class="h-full bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-200 flex flex-col">
+
+<header class="safe-top bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-30 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div class="flex items-center space-x-3 min-w-0">
+      <div id="logoBtn" onclick="logoTap()" class="w-10 h-10 rounded-xl bg-accent-600 text-white flex items-center justify-center shadow-md flex-shrink-0 overflow-hidden select-none cursor-default" style="-webkit-tap-highlight-color:transparent">
+        <img src="small-icon.png" alt="" draggable="false" class="w-10 h-10 object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><i class="ic ic-compass" style="display:none"></i>
+      </div>
+      <h1 class="min-w-0 leading-tight"><span class="block text-lg sm:text-xl font-extrabold tracking-wide">BLUE JAY</span><span class="block text-[11px] sm:text-xs font-medium text-gray-500 dark:text-gray-400 tracking-wide">Bookmarks</span></h1>
+    </div>
+    <div class="flex items-center space-x-2 sm:space-x-3 flex-shrink-0">
+      <button onclick="openModal()" class="flex items-center space-x-2 bg-accent-600 hover:bg-accent-700 text-white px-3 sm:px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition active:scale-95" aria-label="Add bookmark">
+        <i class="ic ic-plus"></i><span class="hidden sm:inline">Add Bookmark</span>
+      </button>
+      <button onclick="openSyncModal()" id="syncBtn" class="relative p-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition" title="Sync" aria-label="Sync">
+        <i id="syncIcon" class="ic ic-cloud text-lg"></i>
+        <span id="syncDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-gray-800"></span>
+      </button>
+      <button onclick="openDupModal()" class="p-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition" title="Find duplicates" aria-label="Find duplicates">
+        <i class="ic ic-copy text-lg"></i>
+      </button>
+      <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition" title="Settings" aria-label="Settings">
+        <i class="ic ic-settings text-lg"></i>
+      </button>
+    </div>
+  </div>
+</header>
+<div id="vaultBanner" class="hidden items-center justify-between gap-2 px-4 py-2 bg-purple-600 text-white text-sm">
+  <span class="min-w-0 truncate"><i class="ic ic-eye-off mr-2"></i>Hidden vault</span>
+  <span class="flex items-center gap-2 flex-shrink-0">
+    <button onclick="changePin()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30">Change PIN</button>
+    <button onclick="lockVault()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30"><i class="ic ic-lock mr-1"></i>Lock</button>
+  </span>
+</div>
+
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+  <div class="bg-white dark:bg-gray-800 p-4 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+    <div class="relative w-full md:w-96">
+      <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400"><i class="ic ic-search"></i></span>
+      <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search name, domain, tag, note...  ( / )"
+        class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 transition">
+    </div>
+    <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
+      <select id="sortSelect" onchange="handleSort()" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
+        <option value="date-desc">Date Added (Newest)</option>
+        <option value="date-asc">Date Added (Oldest)</option>
+        <option value="alpha-asc">Alphabetical (A-Z)</option>
+        <option value="alpha-desc">Alphabetical (Z-A)</option>
+      </select>
+      <div class="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl">
+        <button onclick="setViewMode('list')" id="listViewBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1">
+          <i class="ic ic-folder-tree"></i><span class="hidden sm:inline">Tree</span>
+        </button>
+        <button onclick="setViewMode('tile')" id="tileViewBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition flex items-center space-x-1">
+          <i class="ic ic-layout-grid"></i><span class="hidden sm:inline">Tile</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center space-x-2 overflow-x-auto pb-2" id="folderBar"></div>
+
+  <div class="flex flex-wrap items-center gap-2 text-xs font-medium -mt-3">
+    <button onclick="toggleSelectAllVisible()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition"><i class="ic ic-square-check mr-1"></i>Select all / none</button>
+    <span id="treeTools" class="flex items-center gap-2">
+      <button onclick="expandAll()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition"><i class="ic ic-chevrons-down mr-1"></i>Expand all</button>
+      <button onclick="collapseAll()" class="px-3 py-1.5 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition"><i class="ic ic-chevrons-up mr-1"></i>Collapse all</button>
+    </span>
+  </div>
+
+  <div id="bookmarkContainer" class="flex-1 space-y-8"></div>
+</main>
+
+<!-- Selection bar -->
+<div id="selectionBar" class="fixed left-1/2 -translate-x-1/2 z-40 hidden w-[calc(100%-2rem)] max-w-3xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-2xl shadow-2xl px-4 py-3 flex-wrap items-center gap-3 text-sm">
+  <span class="font-semibold"><span id="selCount">0</span> selected</span>
+  <input id="moveFolder" list="folderSuggestions" placeholder="Folder (blank = No Folder)" class="flex-1 min-w-[10rem] px-3 py-1.5 rounded-lg bg-white/10 dark:bg-gray-100 border border-white/20 dark:border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 placeholder-gray-400">
+  <button onclick="bulkMove()" class="px-3 py-1.5 rounded-lg bg-accent-600 hover:bg-accent-700 text-white font-medium transition"><i class="ic ic-folder-open mr-1"></i>Move</button>
+  <button onclick="bulkFavourite()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-medium transition" title="Favourite / unfavourite" aria-label="Favourite or unfavourite"><i class="ic ic-star"></i></button>
+  <button onclick="bulkHide()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-medium transition"><i id="bulkHideIcon" class="ic ic-eye-off mr-1"></i><span id="bulkHideLabel">Hide</span></button>
+  <button onclick="bulkDelete()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-medium transition"><i class="ic ic-trash-2 mr-1"></i>Delete</button>
+  <button onclick="clearSelection()" class="px-2 py-1.5 rounded-lg hover:bg-white/10 dark:hover:bg-gray-200 transition" title="Clear selection" aria-label="Clear selection"><i class="ic ic-x"></i></button>
+</div>
+
+<!-- Modal: Add / Edit -->
+<div id="bookmarkModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full max-h-[95vh] overflow-y-auto p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700">
+      <h3 id="modalTitle" class="text-lg font-bold">Add New Bookmark</h3>
+      <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition" aria-label="Close"><i class="ic ic-x text-lg"></i></button>
+    </div>
+    <form id="bookmarkForm" onsubmit="saveBookmark(event)" class="space-y-4 pt-4">
+      <input type="hidden" id="bookmarkId">
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Bookmark Name *</label>
+        <input type="text" id="bmName" required placeholder="e.g. GitHub Repository" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">URL Link *</label>
+        <input type="text" id="bmUrl" required placeholder="example.com or https://example.com" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Folder</label>
+          <input type="text" id="bmFolder" list="folderSuggestions" placeholder="No Folder" value="No Folder" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <datalist id="folderSuggestions"></datalist>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Tags (comma separated)</label>
+          <input type="text" id="bmTags" placeholder="Work, travel, dev" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        </div>
+      </div>
+      <div class="flex items-center gap-6 py-1 flex-wrap">
+        <label class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center space-x-2 cursor-pointer">
+          <input type="checkbox" id="bmFavorite" class="w-4 h-4 accent-amber-500 rounded">
+          <i class="ic ic-star text-amber-500"></i><span>Favourite</span>
+        </label>
+        <label class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center space-x-2 cursor-pointer">
+          <input type="checkbox" id="bmHidden" class="w-4 h-4 accent-purple-600 rounded">
+          <i class="ic ic-eye-off text-purple-500"></i><span>Hidden (PIN vault)</span>
+        </label>
+        <label class="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center space-x-2 cursor-pointer">
+          <input type="checkbox" id="bmIncognito" class="w-4 h-4 accent-accent-600 rounded">
+          <i class="ic ic-venetian-mask text-purple-500"></i><span>Incognito Only tag</span>
+        </label>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Notes</label>
+        <textarea id="bmNote" rows="2" placeholder="Optional notes about this bookmark..." class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none"></textarea>
+      </div>
+      <div class="flex items-center justify-end space-x-3 pt-2">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition">Cancel</button>
+        <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-accent-600 hover:bg-accent-700 text-white shadow-sm transition">Save Bookmark</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Duplicate finder -->
+<div id="dupModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between p-6 pb-4 border-b border-gray-100 dark:border-gray-700">
+      <h3 class="text-lg font-bold flex items-center space-x-2"><i class="ic ic-copy text-accent-600"></i><span>Duplicate Finder</span></h3>
+      <button onclick="closeDupModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition" aria-label="Close"><i class="ic ic-x text-lg"></i></button>
+    </div>
+    <div class="px-6 pt-4 space-y-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl">
+          <button onclick="setDupMode('exact')" id="dupExactBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Exact copies</button>
+          <button onclick="setDupMode('domain')" id="dupDomainBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Same site, slight differences</button>
+        </div>
+        <select id="dupLevel" onchange="setDupLevel()" class="hidden bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
+          <option value="strict">Very close (1 character)</option>
+          <option value="normal" selected>Close (up to 3 characters)</option>
+          <option value="loose">Any page on the same site</option>
+        </select>
+        <span id="dupSummary" class="text-xs text-gray-500 dark:text-gray-400"></span>
+      </div>
+      <p id="dupHelp" class="text-xs text-gray-500 dark:text-gray-400"></p>
+      <label class="flex items-center space-x-2 text-xs text-gray-600 dark:text-gray-300 cursor-pointer">
+        <input type="checkbox" id="dupMerge" checked class="w-4 h-4 accent-accent-600 rounded">
+        <span>When deleting, merge tags, notes and favourite into the bookmark that is kept</span>
+      </label>
+    </div>
+    <div id="dupBody" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+    <div class="flex flex-wrap items-center justify-between gap-3 p-6 pt-4 border-t border-gray-100 dark:border-gray-700">
+      <button onclick="autoSelectDups()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition"><i class="ic ic-wand-sparkles mr-1"></i>Auto-select extras</button>
+      <div class="flex items-center gap-3">
+        <button onclick="closeDupModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition">Close</button>
+        <button onclick="deleteSelectedDups()" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition"><i class="ic ic-trash-2 mr-1"></i>Delete selected (<span id="dupSelCount">0</span>)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Sync -->
+<div id="syncModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full max-h-[95vh] overflow-y-auto p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700">
+      <h3 class="text-lg font-bold flex items-center space-x-2"><i class="ic ic-cloud text-accent-600"></i><span>Sync between devices</span></h3>
+      <button onclick="closeSyncModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition" aria-label="Close"><i class="ic ic-x text-lg"></i></button>
+    </div>
+    <div class="space-y-4 pt-4 text-sm">
+      <div>
+        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Sync method</label>
+        <select id="syncProvider" onchange="onSyncProviderChange()" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <option value="off">Off: manual export / import only</option>
+          <option value="file">Shared file (Drive, Syncthing, Dropbox folder)</option>
+          <option value="firebase">Firebase (Google), your own free project</option>
+          <option value="supabase">Supabase, your own free project</option>
+          <option value="webdav">My own server (WebDAV / Nextcloud)</option>
+        </select>
+      </div>
+
+      <div id="syncPanel-off" class="hidden text-xs text-gray-500 dark:text-gray-400">Nothing is sent anywhere. Use Settings, Export and Import to move bookmarks between devices by hand. Importing merges safely, so it can be repeated.</div>
+
+      <div id="syncPanel-file" class="hidden space-y-3">
+        <p id="syncFileHelp" class="text-xs text-gray-500 dark:text-gray-400"></p>
+        <div id="syncFileDesktop" class="hidden flex flex-wrap items-center gap-2">
+          <button onclick="chooseSyncFile(false)" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium transition"><i class="ic ic-file mr-1"></i>Choose existing file</button>
+          <button onclick="chooseSyncFile(true)" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium transition"><i class="ic ic-file-plus mr-1"></i>Create new file</button>
+          <span id="syncFileName" class="text-xs text-gray-500 dark:text-gray-400"></span>
+        </div>
+      </div>
+
+      <div id="syncPanel-firebase" class="hidden space-y-3">
+        <p class="text-xs text-gray-500 dark:text-gray-400">Create a free project at console.firebase.google.com, add a Web app, enable Authentication (Email/Password) and a Firestore database, then paste the two values below. Full steps and the security rules are in the README.</p>
+        <input id="fbApiKey" type="text" autocomplete="off" placeholder="Web API key" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <input id="fbProjectId" type="text" autocomplete="off" placeholder="Project ID" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <div class="sync-account space-y-3">
+          <input id="fbEmail" type="email" autocomplete="username" placeholder="Email" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <input id="fbPassword" type="password" autocomplete="current-password" placeholder="Password (not stored on this device)" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <div class="flex gap-2">
+            <button onclick="syncSignIn(false)" class="px-3 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-medium transition">Sign in</button>
+            <button onclick="syncSignIn(true)" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium transition">Create account</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="syncPanel-supabase" class="hidden space-y-3">
+        <p class="text-xs text-gray-500 dark:text-gray-400">Create a free project at supabase.com, run the SQL from the README once, then paste the project URL and the anon (public) key from Project Settings, API.</p>
+        <input id="sbUrl" type="url" autocomplete="off" placeholder="Project URL (https://xxxx.supabase.co)" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <input id="sbKey" type="text" autocomplete="off" placeholder="Anon (public) key" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <div class="sync-account space-y-3">
+          <input id="sbEmail" type="email" autocomplete="username" placeholder="Email" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <input id="sbPassword" type="password" autocomplete="current-password" placeholder="Password (not stored on this device)" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+          <div class="flex gap-2">
+            <button onclick="syncSignIn(false)" class="px-3 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-medium transition">Sign in</button>
+            <button onclick="syncSignIn(true)" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium transition">Create account</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="syncPanel-webdav" class="hidden space-y-3">
+        <p class="text-xs text-gray-500 dark:text-gray-400">Address of one file on your server. Koofr: https://app.koofr.net/dav/Koofr/Bookmarks/bookmarks.json (username = your Koofr email, password = an app password). Nextcloud: a link like https://cloud.example.com/remote.php/dav/files/USER/Wayfinder/bookmarks.json (the folder must exist). Use an app password, not your main one. It is stored on this device only.</p>
+        <input id="davUrl" type="url" autocomplete="off" placeholder="https://server/path/bookmarks.json" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <input id="davUser" type="text" autocomplete="username" placeholder="Username" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <input id="davPass" type="password" autocomplete="current-password" placeholder="Password / app password" class="sync-in w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-accent-500 focus:outline-none">
+      </div>
+
+      <div id="syncCommon" class="hidden space-y-3 pt-1">
+        <div id="syncAccountLine" class="hidden text-xs text-accent-600 dark:text-accent-400"></div>
+        <label id="syncAutoRow" class="flex items-center space-x-2 cursor-pointer">
+          <input type="checkbox" id="syncAuto" onchange="onSyncAutoChange()" class="w-4 h-4 accent-accent-600 rounded">
+          <span>Sync automatically (when the app opens, after changes, and when it comes back to the screen)</span>
+        </label>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="syncNowBtn" onclick="syncNow()" class="px-4 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-medium transition"><i class="ic ic-refresh-cw mr-1"></i>Sync now</button>
+          <button onclick="syncDisconnect()" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium transition">Disconnect</button>
+        </div>
+        <div id="syncStatus" class="text-xs text-gray-500 dark:text-gray-400 break-words"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Settings -->
+<div id="settingsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[95vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-700">
+      <h3 class="text-lg font-bold flex items-center space-x-2"><i class="ic ic-settings text-accent-600"></i><span>Settings &amp; Data</span></h3>
+      <button onclick="closeSettingsModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition" aria-label="Close"><i class="ic ic-x text-lg"></i></button>
+    </div>
+    <div class="space-y-6 pt-6">
+      <div>
+        <h4 class="text-sm font-semibold">Theme</h4>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Light, Dark, or Black (pure black, good for OLED screens)</p>
+        <div id="themeSeg" class="grid grid-cols-3 gap-2">
+          <button type="button" data-theme-btn="light" onclick="setTheme('light')" class="px-3 py-2 rounded-xl text-sm font-medium transition flex items-center justify-center space-x-2"><i class="ic ic-sun"></i><span>Light</span></button>
+          <button type="button" data-theme-btn="dark" onclick="setTheme('dark')" class="px-3 py-2 rounded-xl text-sm font-medium transition flex items-center justify-center space-x-2"><i class="ic ic-moon"></i><span>Dark</span></button>
+          <button type="button" data-theme-btn="black" onclick="setTheme('black')" class="px-3 py-2 rounded-xl text-sm font-medium transition flex items-center justify-center space-x-2"><i class="ic ic-moon"></i><span>Black</span></button>
+        </div>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div>
+        <h4 class="text-sm font-semibold">Highlight colour</h4>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Buttons, selected items, folders and focus rings</p>
+        <div id="accentSwatches" class="flex flex-wrap gap-2 mb-3"></div>
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-2 text-xs font-medium text-gray-600 dark:text-gray-300 cursor-pointer">
+            <input id="accentCustom" type="color" value="#16a34a" oninput="setAccent(this.value)" class="w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-transparent cursor-pointer p-0.5" aria-label="Custom highlight colour">
+            <span>Custom colour</span>
+          </label>
+          <button type="button" onclick="setAccent('#16a34a')" class="ml-auto px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs font-medium transition">Reset</button>
+        </div>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <div><h4 class="text-sm font-semibold">Sync between devices</h4><p class="text-xs text-gray-500 dark:text-gray-400">File, Firebase, Supabase or your own server</p></div>
+        <button onclick="closeSettingsModal(); openSyncModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium transition flex items-center space-x-2">
+          <i class="ic ic-cloud"></i><span>Open</span>
+        </button>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <div><h4 class="text-sm font-semibold">Duplicate Finder</h4><p class="text-xs text-gray-500 dark:text-gray-400">Exact copies or near-identical links</p></div>
+        <button onclick="closeSettingsModal(); openDupModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium transition flex items-center space-x-2">
+          <i class="ic ic-copy"></i><span>Open</span>
+        </button>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div>
+        <h4 class="text-sm font-semibold">Encrypt backups &amp; sync</h4>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">Locks exports and the shared-file / own-server (WebDAV, Koofr) sync file with a passphrase. Firebase and Supabase are not covered. Use the same passphrase on every device.</p>
+        <div class="flex items-center justify-between gap-2">
+          <span id="encStatus" class="text-xs"></span>
+          <span class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="setBackupPassphrase()" class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-sm font-medium transition flex items-center space-x-2"><i class="ic ic-lock"></i><span id="encSetLabel">Set passphrase</span></button>
+            <button id="encRemoveBtn" onclick="removeBackupPassphrase()" class="hidden px-3 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 text-sm font-medium transition">Off</button>
+          </span>
+        </div>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <div><h4 class="text-sm font-semibold">Export Bookmarks</h4><p class="text-xs text-gray-500 dark:text-gray-400">Save or share a backup JSON file</p></div>
+        <button onclick="exportData()" class="px-4 py-2 rounded-xl bg-accent-50 dark:bg-accent-900/30 text-accent-600 dark:text-accent-400 hover:bg-accent-100 dark:hover:bg-accent-900/50 text-sm font-medium transition flex items-center space-x-2">
+          <i class="ic ic-download"></i><span>Export</span>
+        </button>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div>
+        <h4 class="text-sm font-semibold mb-1">Import Bookmarks (safe merge)</h4>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Accepts a Blue Jay backup (.json) or a bookmarks export from Chrome, Edge, Firefox or Safari (.html). Nothing is overwritten or deleted: new links are added, and links you already have only get missing folder, tags, notes or favourite filled in. You can undo, and a backup is kept.</p>
+        <label class="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 cursor-pointer hover:border-accent-500 transition bg-gray-50 dark:bg-gray-900">
+          <i class="ic ic-upload text-gray-400 mb-1"></i>
+          <span class="text-xs font-medium text-gray-600 dark:text-gray-300">Click to choose a .json or .html file</span>
+          <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" onchange="importData(event)" class="hidden">
+        </label>
+        <button onclick="restoreBackup()" class="mt-3 text-xs text-gray-500 dark:text-gray-400 hover:text-accent-600 underline">Restore pre-import backup</button>
+      </div>
+      <hr class="border-gray-100 dark:border-gray-700">
+      <div class="flex items-center justify-between">
+        <div><h4 class="text-sm font-semibold">Delete All Bookmarks</h4><p class="text-xs text-gray-500 dark:text-gray-400">Export first (undo is offered right after)</p></div>
+        <button onclick="deleteAll()" class="px-4 py-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 text-sm font-medium transition flex items-center space-x-2">
+          <i class="ic ic-trash-2"></i><span>Delete</span>
+        </button>
+      </div>
+    </div>
+    <div class="mt-8 pt-4 border-t border-gray-100 dark:border-gray-700 text-center">
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">BLUE JAY BOOKMARKS</p>
+      <p class="text-xs font-semibold text-gray-500 dark:text-gray-400">Made by REAPER-357</p>
+    </div>
+  </div>
+</div>
+
+<!-- Dialog (replaces the browser's confirm / prompt, which Android WebViews can drop) -->
+<div id="dialogModal" class="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+    <h3 id="dlgTitle" class="text-lg font-bold mb-2"></h3>
+    <p id="dlgMsg" class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line break-words"></p>
+    <input id="dlgInput" type="text" class="hidden mt-4 w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+    <div id="dlgButtons" class="mt-5 flex flex-wrap justify-end gap-2"></div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-24 sm:bottom-5 right-5 z-[80] transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center space-x-3 max-w-[calc(100%-2.5rem)]">
+  <i class="ic ic-circle-check text-accent-400 flex-shrink-0"></i><span id="toastMessage" class="break-words min-w-0"></span>
+  <button id="toastUndo" onclick="undoLast()" class="hidden underline text-accent-400 dark:text-accent-600 font-semibold flex-shrink-0">Undo</button>
+</div>
+
+<footer class="safe-bottom mt-auto pt-8 pb-24 flex flex-col items-center justify-center text-center border-t border-gray-200 dark:border-gray-800">
+  <img src="icon.png" alt="" class="w-40 h-40 rounded-2xl object-cover shadow-lg mb-3 border border-gray-300 dark:border-gray-700" onerror="this.style.display='none'">
+  <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Made by REAPER-357</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

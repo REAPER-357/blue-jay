@@ -1,0 +1,32 @@
+const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const path = require('path'), fs = require('fs');
+(async () => {
+  const b = await chromium.launch();
+  const mk = async (seed) => { const ctx = await b.newContext({ acceptDownloads: true }); const p = await ctx.newPage(); p.errs = [];
+    p.on('pageerror', e => { if (!/tailwind/.test(e.message)) p.errs.push(e.message); }); await p.route(/^https?:/, r => r.abort());
+    if (seed) await p.addInitScript(s => { if (!localStorage.getItem('reaper_bookmarks')) localStorage.setItem('reaper_bookmarks', JSON.stringify(s)); }, seed);
+    await p.goto('file://' + path.resolve('www/index.html')); await p.waitForTimeout(400); return p; };
+  const base = { tags: [], isIncognito: false, isFavorite: false, note: 'private note', dateAdded: 1, updatedAt: 1, folder: 'No Folder' };
+  const seed = [{ id: 'a1', name: 'Hush Site', url: 'https://hush-site.com/' }, { id: 'a2', name: 'Quiet', url: 'https://quiet.org/' }].map(x => Object.assign({}, base, x));
+  const dlg = async (p, v, btn) => { await p.fill('#dialogModal input', v); await p.click('#dialogModal button:has-text("' + btn + '")'); await p.waitForTimeout(250); };
+  const r = {};
+  const A = await mk(seed);
+  A.evaluate(() => setBackupPassphrase()); await A.waitForTimeout(200);
+  await dlg(A, 'short', 'Next'); r.shortRejected = (await A.evaluate(() => syncCfg.passphrase)) === '';
+  A.evaluate(() => setBackupPassphrase()); await A.waitForTimeout(200); await dlg(A, 'my long passphrase', 'Next'); await dlg(A, 'my long passphrase', 'Turn on');
+  r.passSaved = (await A.evaluate(() => syncCfg.passphrase)) === 'my long passphrase';
+  r.statusText = await A.locator('#encStatus').innerText();
+  const dl = A.waitForEvent('download'); A.evaluate(() => exportData()); const d = await dl;
+  r.fileName = d.suggestedFilename(); const text = fs.readFileSync(await d.path(), 'utf8');
+  r.encrypted = JSON.parse(text).enc === 1; r.leaks = /Hush|hush-site|private note/.test(text);
+  // fresh device with no passphrase imports it
+  const B = await mk(null); await B.evaluate(() => { bookmarks = []; persistAndRender(); });
+  fs.writeFileSync('/tmp/enc.json', text);
+  await B.setInputFiles('#importFile', '/tmp/enc.json'); await B.waitForTimeout(400);
+  r.askedForPass = await B.locator('#dialogModal input').count() > 0;
+  await dlg(B, 'wrong one', 'Open'); r.wrongToast = (await B.locator('#toastMessage').innerText());
+  await dlg(B, 'my long passphrase', 'Open'); await B.waitForTimeout(300);
+  r.imported = await B.evaluate(() => bookmarks.map(x => x.id).sort().join());
+  r.importToast = await B.locator('#toastMessage').innerText();
+  console.log(JSON.stringify(r, null, 1), 'ERRORS', A.errs, B.errs); await b.close();
+})();
