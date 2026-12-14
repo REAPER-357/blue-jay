@@ -12,6 +12,10 @@
 :root{--ac-50:240 253 244;--ac-100:220 252 231;--ac-200:187 247 208;--ac-300:134 239 172;--ac-400:74 222 128;--ac-500:34 197 94;--ac-600:22 163 74;--ac-700:21 128 61;--ac-800:22 101 52;--ac-900:20 83 45;--g-600:75 85 99;--g-700:55 65 81;--g-800:31 41 55;--g-900:17 24 39}
 html[data-theme="black"]{--g-600:46 46 46;--g-700:31 31 31;--g-800:10 10 10;--g-900:0 0 0}
 html[data-theme="black"] body{background-color:#000}
+/* Drop-downs: draw them ourselves. Desktop WebKit (Tauri/Linux) paints native selects with the system theme and ignores our colours (white box, white text). */
+select{-webkit-appearance:none;appearance:none;background-repeat:no-repeat;background-position:right .7rem center;background-size:1rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+html.dark{color-scheme:dark}
+html.dark select option{background-color:rgb(var(--g-800));color:#f3f4f6}
 /* Icons: inline SVG (data URIs) drawn as a mask, so they take the text colour and size (1em). No icon files. */
 .ic{-webkit-mask-image:var(--m);mask-image:var(--m);display:inline-block;width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0;background-color:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
 .ic-spin{animation:ic-rot 1s linear infinite}@keyframes ic-rot{to{transform:rotate(360deg)}}
@@ -107,7 +111,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neu
         class="w-full pl-10 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-500 transition">
     </div>
     <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
-      <select id="sortSelect" onchange="handleSort()" class="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
+      <select id="sortSelect" onchange="handleSort()" class="pr-9 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
         <option value="date-desc">Date Added (Newest)</option>
         <option value="date-asc">Date Added (Oldest)</option>
         <option value="alpha-asc">Alphabetical (A-Z)</option>
@@ -215,7 +219,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neu
           <button onclick="setDupMode('exact')" id="dupExactBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Exact copies</button>
           <button onclick="setDupMode('domain')" id="dupDomainBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium transition">Same site, slight differences</button>
         </div>
-        <select id="dupLevel" onchange="setDupLevel()" class="hidden bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
+        <select id="dupLevel" onchange="setDupLevel()" class="pr-9 hidden bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent-500 cursor-pointer">
           <option value="strict">Very close (1 character)</option>
           <option value="normal" selected>Close (up to 3 characters)</option>
           <option value="loose">Any page on the same site</option>
@@ -249,7 +253,7 @@ body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neu
     <div class="space-y-4 pt-4 text-sm">
       <div>
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Sync method</label>
-        <select id="syncProvider" onchange="onSyncProviderChange()" class="w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
+        <select id="syncProvider" onchange="onSyncProviderChange()" class="w-full pr-9 px-3.5 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl text-sm focus:ring-2 focus:ring-accent-500 focus:outline-none">
           <option value="off">Off: manual export / import only</option>
           <option value="file">Shared file (Drive, Syncthing, Dropbox folder)</option>
           <option value="firebase">Firebase (Google), your own free project</option>
